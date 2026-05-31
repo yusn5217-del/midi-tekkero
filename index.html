@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mıdı Tekkıro Yunus</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@800;900&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0a0a0a;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* ============ FIRE PARTICLE CANVAS ============ */
+    #fire-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ============ EXPLOSION CANVAS ============ */
+    #explosion-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    /* ============ LOADER ============ */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #0a0a0a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 2rem;
+      transition: opacity 0.5s ease-out;
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+
+    #loader .loader-icon {
+      font-size: 6rem;
+      animation: loaderFire 0.3s ease-in-out infinite alternate;
+    }
+    @keyframes loaderFire {
+      from { transform: scale(0.9); filter: brightness(0.5); }
+      to { transform: scale(1.2); filter: brightness(1.5); }
+    }
+    #loader .loader-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      color: #ff4500;
+      letter-spacing: 6px;
+      animation: loaderFlash 0.5s ease-in-out infinite alternate;
+    }
+    @keyframes loaderFlash {
+      from { opacity: 0.3; text-shadow: 0 0 10px #ff4500; }
+      to { opacity: 1; text-shadow: 0 0 40px #ff4500, 0 0 80px #ff0000; }
+    }
+
+    /* ============ HERO ============ */
+    .hero {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      background: radial-gradient(ellipse at 50% 50%, rgba(255,69,0,0.15) 0%, transparent 60%),
+                  radial-gradient(ellipse at 20% 80%, rgba(255,0,0,0.1) 0%, transparent 40%);
+    }
+
+    .hero-content {
+      max-width: 900px;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(80px) scale(0.9); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hero .flame-icon {
+      font-size: 6rem;
+      display: inline-block;
+      animation: flameDance 0.2s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 30px rgba(255,69,0,0.8));
+    }
+    @keyframes flameDance {
+      0% { transform: scale(1) rotate(-3deg); }
+      25% { transform: scale(1.05) rotate(2deg); }
+      50% { transform: scale(0.95) rotate(-2deg); }
+      75% { transform: scale(1.02) rotate(3deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', Impact, sans-serif;
+      font-size: clamp(4rem, 12vw, 9rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      line-height: 1;
+      margin: 1rem 0;
+      color: transparent;
+      -webkit-text-stroke: 3px #ff4500;
+      text-stroke: 3px #ff4500;
+      animation: textFlicker 0.15s ease-in-out infinite alternate;
+      text-shadow: 0 0 40px rgba(255,69,0,0.5), 0 0 80px rgba(255,0,0,0.3);
+    }
+    @keyframes textFlicker {
+      0% { -webkit-text-stroke-color: #ff4500; text-shadow: 0 0 30px rgba(255,69,0,0.6), 0 0 60px rgba(255,0,0,0.3); }
+      50% { -webkit-text-stroke-color: #ff0000; text-shadow: 0 0 50px rgba(255,0,0,0.8), 0 0 100px rgba(255,69,0,0.5); }
+      100% { -webkit-text-stroke-color: #ff6347; text-shadow: 0 0 20px rgba(255,99,71,0.4), 0 0 80px rgba(255,0,0,0.4); }
+    }
+
+    .hero .subtitle {
+      font-family: 'Inter', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.2rem, 3vw, 2rem);
+      color: #ff4500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      animation: subtitleFlicker 1s ease-in-out infinite alternate;
+    }
+    @keyframes subtitleFlicker {
+      from { opacity: 0.6; text-shadow: 0 0 10px #ff4500; }
+      to { opacity: 1; text-shadow: 0 0 30px #ff4500, 0 0 60px #ff0000; }
+    }
+
+    .hero .subtitle2 {
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: clamp(0.9rem, 2vw, 1.2rem);
+      color: rgba(255,100,50,0.5);
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      margin-top: 1.5rem;
+    }
+
+    /* ============ SHAKE ROW ============ */
+    .shake-row {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+    .shake-item {
+      font-size: 3rem;
+      display: inline-block;
+    }
+    .shake-item:nth-child(1) { animation: shake1 0.3s ease-in-out infinite; }
+    .shake-item:nth-child(2) { animation: shake2 0.25s ease-in-out infinite 0.05s; }
+    .shake-item:nth-child(3) { animation: shake3 0.35s ease-in-out infinite 0.1s; }
+    .shake-item:nth-child(4) { animation: shake1 0.28s ease-in-out infinite 0.15s; }
+    .shake-item:nth-child(5) { animation: shake2 0.32s ease-in-out infinite 0.2s; }
+    .shake-item:nth-child(6) { animation: shake3 0.27s ease-in-out infinite 0.08s; }
+    .shake-item:nth-child(7) { animation: shake1 0.3s ease-in-out infinite 0.12s; }
+
+    @keyframes shake1 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-5px, 3px) rotate(-5deg); }
+      40% { transform: translate(5px, -3px) rotate(5deg); }
+      60% { transform: translate(-3px, 5px) rotate(-3deg); }
+      80% { transform: translate(3px, -5px) rotate(3deg); }
+    }
+    @keyframes shake2 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(6px, -4px) rotate(6deg); }
+      50% { transform: translate(-4px, 6px) rotate(-4deg); }
+      75% { transform: translate(4px, -2px) rotate(4deg); }
+    }
+    @keyframes shake3 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      30% { transform: translate(-6px, -3px) rotate(-6deg) scale(1.1); }
+      60% { transform: translate(6px, 3px) rotate(6deg) scale(0.9); }
+    }
+
+    /* ============ SCROLL INDICATOR ============ */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      color: rgba(255,69,0,0.4);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      animation: scrollPulse 0.5s ease-in-out infinite alternate;
+    }
+    @keyframes scrollPulse {
+      from { opacity: 0.3; }
+      to { opacity: 0.8; }
+    }
+
+    /* ============ SECTIONS ============ */
+    section {
+      position: relative;
+      z-index: 2;
+      padding: 5rem 2rem;
+      border-top: 1px solid rgba(255,69,0,0.1);
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    .section-title {
+      text-align: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      color: #ff4500;
+      text-shadow: 0 0 20px rgba(255,69,0,0.4);
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: rgba(255,100,50,0.4);
+      max-width: 600px;
+      margin: 0 auto 3rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+    }
+
+    /* ============ STATS ============ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    @media (max-width: 640px) { .stats-grid { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: rgba(255,69,0,0.05);
+      border: 1px solid rgba(255,69,0,0.15);
+      border-radius: 1.5rem;
+      padding: 2.5rem;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    .stat-card:hover {
+      background: rgba(255,69,0,0.1);
+      border-color: rgba(255,69,0,0.4);
+      transform: scale(1.02);
+      box-shadow: 0 0 40px rgba(255,69,0,0.2);
+    }
+    .stat-card .number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 4rem;
+      color: #ff4500;
+      text-shadow: 0 0 30px rgba(255,69,0,0.5);
+      line-height: 1;
+    }
+    .stat-card .label {
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 0.5rem;
+    }
+    .stat-card .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+
+    /* ============ TIMELINE ============ */
+    .timeline { max-width: 700px; margin: 0 auto; }
+    .timeline-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      background: rgba(255,69,0,0.03);
+      border: 1px solid rgba(255,69,0,0.1);
+      border-radius: 1rem;
+      transition: all 0.2s ease;
+      opacity: 0;
+      transform: translateX(-30px);
+    }
+    .timeline-item.visible {
+      opacity: 1;
+      transform: translateX(0);
+      transition: all 0.4s ease-out;
+    }
+    .timeline-item:hover {
+      border-color: #ff4500;
+      box-shadow: 0 0 30px rgba(255,69,0,0.15);
+      transform: scale(1.01);
+    }
+    .timeline-item .icon { font-size: 2.5rem; }
+    .timeline-item .content h4 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 2px;
+      color: #ff4500;
+    }
+    .timeline-item .content p {
+      color: rgba(255,255,255,0.4);
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-top: 0.3rem;
+    }
+
+    /* ============ GALLERY ============ */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 640px) { .gallery { grid-template-columns: 1fr; } }
+    .gallery-item {
+      aspect-ratio: 1;
+      border-radius: 1rem;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(135deg, rgba(255,69,0,0.15), rgba(255,0,0,0.1));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      border: 1px solid rgba(255,69,0,0.1);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .gallery-item:hover {
+      border-color: #ff4500;
+      box-shadow: 0 0 40px rgba(255,69,0,0.3);
+      transform: scale(1.02);
+    }
+
+    /* ============ MESSAGE ============ */
+    .message-section {
+      text-align: center;
+      background: radial-gradient(ellipse at center, rgba(255,69,0,0.08) 0%, transparent 70%);
+    }
+    .message-box {
+      max-width: 800px;
+      margin: 0 auto;
+      background: rgba(255,69,0,0.03);
+      border: 2px solid rgba(255,69,0,0.2);
+      border-radius: 2rem;
+      padding: 3rem;
+    }
+    .message-box blockquote {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.5rem, 4vw, 2.5rem);
+      letter-spacing: 2px;
+      line-height: 1.4;
+      color: #ff4500;
+      text-shadow: 0 0 20px rgba(255,69,0,0.4);
+    }
+    .message-box .author {
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-top: 1.5rem;
+    }
+
+    /* ============ FOOTER ============ */
+    footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 3rem 2rem;
+      border-top: 1px solid rgba(255,69,0,0.1);
+    }
+    footer p {
+      color: rgba(255,69,0,0.3);
+      font-weight: 800;
+      font-size: 0.8rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    footer .fire {
+      display: inline-block;
+      animation: flameDance 0.3s ease-in-out infinite;
+    }
+
+    /* ============ SCREEN SHAKE ============ */
+    .shake-screen {
+      animation: screenShake 0.15s ease-in-out 3;
+    }
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      10% { transform: translate(-4px, 3px); }
+      20% { transform: translate(4px, -3px); }
+      30% { transform: translate(-3px, -4px); }
+      40% { transform: translate(3px, 4px); }
+      50% { transform: translate(-2px, 2px); }
+      60% { transform: translate(2px, -2px); }
+      70% { transform: translate(-4px, -3px); }
+      80% { transform: translate(4px, 3px); }
+      90% { transform: translate(-3px, 4px); }
+    }
+
+    /* ============ OBSERVER ============ */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <div id="loader">
+    <div class="loader-icon">🔥</div>
+    <div class="loader-text">MİDİ TEKKİRO</div>
+  </div>
+
+  <canvas id="fire-canvas"></canvas>
+  <canvas id="explosion-canvas"></canvas>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="hero">
+    <div class="hero-content">
+      <div class="flame-icon">🔥</div>
+      <h1>MİDİ<br>TEKKİRO<br>YUNUS</h1>
+      <div class="subtitle">⛓️ SOKARIM DÜNYAYA ⛓️</div>
+      <div class="shake-row">
+        <span class="shake-item">💢</span>
+        <span class="shake-item">🔥</span>
+        <span class="shake-item">⚡</span>
+        <span class="shake-item">💥</span>
+        <span class="shake-item">🌋</span>
+        <span class="shake-item">⛓️</span>
+        <span class="shake-item">🔥</span>
+      </div>
+      <div class="subtitle2">⚡ KARŞINDA DURAN YANAR ⚡</div>
+    </div>
+    <div class="scroll-indicator">⬇ AŞAĞI KAYDIR ⬇</div>
+  </section>
+
+  <!-- ===== STATS ===== -->
+  <section>
+    <div class="container">
+      <h2 class="section-title fade-in">⚡ GÜÇ İSTATİSTİKLERİ ⚡</h2>
+      <p class="section-subtitle fade-in">KARŞI KONULAMAZ VERİLER</p>
+      <div class="stats-grid">
+        <div class="stat-card fade-in">
+          <div class="icon">💥</div>
+          <div class="number">∞</div>
+          <div class="label">ÖFKE SEVIYESI</div>
+        </div>
+        <div class="stat-card fade-in">
+          <div class="icon">🔥</div>
+          <div class="number">999+</div>
+          <div class="label">ATEŞ GÜCÜ</div>
+        </div>
+        <div class="stat-card fade-in">
+          <div class="icon">⚡</div>
+          <div class="number">1.21 GW</div>
+          <div class="label">YILDIRIM</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TIMELINE ===== -->
+  <section>
+    <div class="container">
+      <h2 class="section-title fade-in">⛓️ YÜKSELİŞ ⛓️</h2>
+      <p class="section-subtitle fade-in">EFSANENİN KRONOLOJİSİ</p>
+      <div class="timeline">
+        <div class="timeline-item" data-delay="100">
+          <div class="icon">🌋</div>
+          <div class="content">
+            <h4>DOĞUŞ</h4>
+            <p>Mıdı Tekkıro Yunus dünyaya geldi, her şey sallanmaya başladı.</p>
+          </div>
+        </div>
+        <div class="timeline-item" data-delay="200">
+          <div class="icon">💢</div>
+          <div class="content">
+            <h4>UYANIŞ</h4>
+            <p>Öfke kontrolden çıktı, evren titredi. Kimse duramaz önünde.</p>
+          </div>
+        </div>
+        <div class="timeline-item" data-delay="300">
+          <div class="icon">🔥</div>
+          <div class="content">
+            <h4>ZİRVE</h4>
+            <p>Dünyaya soktu, herkes yıkıldı. Mıdı Tekkıro çağı başladı.</p>
+          </div>
+        </div>
+        <div class="timeline-item" data-delay="400">
+          <div class="icon">💥</div>
+          <div class="content">
+            <h4>SONSUZ ÖFKE</h4>
+            <p>Her şey kül oldu, geriye sadece TEKKIRO kaldı.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GALLERY ===== -->
+  <section>
+    <div class="container">
+      <h2 class="section-title fade-in">💥 GÜÇ GÖSTERİSİ 💥</h2>
+      <p class="section-subtitle fade-in">HİÇBİR ŞEY ESKİSİ GİBİ OLMAYACAK</p>
+      <div class="gallery">
+        <div class="gallery-item fade-in">🔥</div>
+        <div class="gallery-item fade-in">💥</div>
+        <div class="gallery-item fade-in">🌋</div>
+        <div class="gallery-item fade-in">⚡</div>
+        <div class="gallery-item fade-in">💢</div>
+        <div class="gallery-item fade-in">☄️</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MESSAGE ===== -->
+  <section class="message-section">
+    <div class="container">
+      <div class="message-box scale-in">
+        <div class="content">
+          <blockquote>
+            MİDİ TEKKİRO YUNUS<br>
+            SOKARIM DÜNYAYA<br>
+            KARŞINDA DURAN YANAR<br>
+            <span style="font-size:0.6em; display:block; margin-top:1rem; opacity:0.5;">🔥 ⛓️ 💥 ⚡ 💢</span>
+          </blockquote>
+          <div class="author">— TEKKİRO</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <p>
+      <span class="fire">🔥</span> MİDİ TEKKİRO FOREVER <span class="fire">🔥</span>
+    </p>
+  </footer>
+
+  <script>
+    // ============ AGGRESSIVE SOUND ============
+    function playRageSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const lowNotes = [55, 65.41, 73.42, 82.41, 98, 110, 130.81];
+        lowNotes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.4);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.08);
+          osc.stop(ctx.currentTime + i * 0.08 + 0.4);
+        });
+        setTimeout(() => {
+          for (let i = 0; i < 5; i++) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.value = 200 + Math.random() * 800;
+            gain.gain.setValueAtTime(0.15, ctx.currentTime + 0.6 + i * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6 + i * 0.12 + 0.2);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + 0.6 + i * 0.12);
+            osc.stop(ctx.currentTime + 0.6 + i * 0.12 + 0.2);
+          }
+        }, 100);
+      } catch(e) {}
+    }
+
+    // ============ FIRE PARTICLES ============
+    const fireCanvas = document.getElementById('fire-canvas');
+    const fireCtx = fireCanvas.getContext('2d');
+    let fireParticles = [];
+
+    function resizeFire() {
+      fireCanvas.width = window.innerWidth;
+      fireCanvas.height = window.innerHeight;
+    }
+    resizeFire();
+    window.addEventListener('resize', resizeFire);
+
+    class FireParticle {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * fireCanvas.width;
+        this.y = fireCanvas.height + 20;
+        this.size = Math.random() * 8 + 3;
+        this.speedY = -(Math.random() * 4 + 2);
+        this.speedX = (Math.random() - 0.5) * 2;
+        this.life = 1;
+        this.decay = Math.random() * 0.01 + 0.005;
+        this.hue = Math.random() * 40 + 10;
+      }
+      update() {
+        this.x += this.speedX + (Math.random() - 0.5) * 0.5;
+        this.y += this.speedY;
+        this.speedY -= 0.02;
+        this.life -= this.decay;
+        this.size *= 0.998;
+      }
+      draw() {
+        fireCtx.beginPath();
+        fireCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        const grad = fireCtx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
+        grad.addColorStop(0, `hsla(${this.hue}, 100%, 70%, ${this.life})`);
+        grad.addColorStop(0.5, `hsla(${this.hue - 10}, 100%, 50%, ${this.life * 0.6})`);
+        grad.addColorStop(1, `hsla(${this.hue - 20}, 100%, 30%, 0)`);
+        fireCtx.fillStyle = grad;
+        fireCtx.fill();
+      }
+    }
+
+    for (let i = 0; i < 100; i++) fireParticles.push(new FireParticle());
+
+    function animateFire() {
+      fireCtx.clearRect(0, 0, fireCanvas.width, fireCanvas.height);
+      fireParticles = [...fireParticles.filter(p => p.life > 0), ...Array.from({length: 2}, () => new FireParticle())];
+      fireParticles.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animateFire);
+    }
+    animateFire();
+
+    // ============ EXPLOSION ============
+    const expCanvas = document.getElementById('explosion-canvas');
+    const expCtx = expCanvas.getContext('2d');
+
+    function resizeExp() {
+      expCanvas.width = window.innerWidth;
+      expCanvas.height = window.innerHeight;
+    }
+    resizeExp();
+    window.addEventListener('resize', resizeExp);
+
+    class RageParticle {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 22 + 8;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.size = Math.random() * 32 + 16;
+        this.life = 1;
+        this.decay = Math.random() * 0.015 + 0.008;
+        this.emoji = ['🔥', '💥', '⚡', '💢', '🌋', '⛓️', '☄️', '💀', '👊', '🔪'][Math.floor(Math.random() * 10)];
+        this.gravity = 0.15;
+        this.rotation = Math.random() * 360;
+        this.rotSpeed = (Math.random() - 0.5) * 12;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += this.gravity;
+        this.vx *= 0.97;
+        this.life -= this.decay;
+        this.rotation += this.rotSpeed;
+      }
+      draw(ctx) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, this.life);
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation * Math.PI / 180);
+        ctx.font = `${this.size}px serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(this.emoji, 0, 0);
+        ctx.restore();
+      }
+    }
+
+    let rageParticles = [];
+
+    function triggerRageExplosion() {
+      const cx = expCanvas.width / 2;
+      const cy = expCanvas.height / 3;
+      for (let wave = 0; wave < 3; wave++) {
+        setTimeout(() => {
+          for (let i = 0; i < 50; i++) rageParticles.push(new RageParticle(cx, cy));
+        }, wave * 200);
+      }
+      setTimeout(() => {
+        document.body.classList.add('shake-screen');
+        setTimeout(() => document.body.classList.remove('shake-screen'), 500);
+      }, 100);
+      setTimeout(() => { document.getElementById('explosion-canvas').style.zIndex = '-1'; }, 4000);
+    }
+
+    function animateRage() {
+      expCtx.clearRect(0, 0, expCanvas.width, expCanvas.height);
+      rageParticles = rageParticles.filter(p => p.life > 0);
+      rageParticles.forEach(p => { p.update(); p.draw(expCtx); });
+      if (rageParticles.length > 0) requestAnimationFrame(animateRage);
+    }
+
+    // ============ INIT ============
+    const loader = document.getElementById('loader');
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        loader.classList.add('hidden');
+        triggerRageExplosion();
+        animateRage();
+        playRageSound();
+      }, 1500);
+    });
+
+    // ============ SCROLL OBSERVER ============
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const delay = el.dataset.delay || 0;
+          setTimeout(() => el.classList.add('visible'), parseInt(delay));
+          observer.unobserve(el);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-in, .timeline-item').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
